@@ -36,6 +36,15 @@ class Product extends Model
         ));
     }
 
+    // ছবির ফাইল থাকলে URL, না থাকলে null (তখন আইকন দেখানো হবে)
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->image_path
+            && file_exists(public_path('storage/' . $this->image_path))
+                ? asset('storage/' . $this->image_path)
+                : null);
+    }
+
     public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('is_available', true);

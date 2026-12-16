@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class AddToCartRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        
+        $option = fn (string $type) => Rule::exists('customization_options', 'id')
+            ->where('type', $type)
+            ->where('is_active', true);
+
+        return [
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'size_id' => ['nullable', 'integer', $option('size')],
+            'milk_id' => ['nullable', 'integer', $option('milk')],
+            'sugar_id' => ['nullable', 'integer', $option('sugar')],
+            'quantity' => ['required', 'integer', 'min:1', 'max:10'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'product_id.exists' => 'This item is no longer on the menu.',
+            'size_id.exists' => 'That size is not available. Please pick another.',
+            'milk_id.exists' => 'That milk type is not available. Please pick another.',
+            'sugar_id.exists' => 'That sugar level is not available. Please pick another.',
+            'quantity.max' => 'You can order up to 10 of the same cup at a time.',
+        ];
+    }
+}

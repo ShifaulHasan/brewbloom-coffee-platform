@@ -1,0 +1,192 @@
+const LIQUID_COLORS = { Regular: '#6B3F1F', Almond: '#A67B50', Oat: '#B88F63' };
+const CUP_SCALE = { Small: 0.85, Medium: 1, Large: 1.15 };
+
+// Live data poller: server theke nijer-i refresh hoy
+const poller = (initial, url, seconds, failMessage) => ({
+    data: initial,
+    error: '',
+    timer: null,
+
+    init() {
+        this.timer = setInterval(() => this.refresh(), seconds * 1000);
+    },
+
+    async refresh() {
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('failed');
+            this.data = await response.json();
+            this.error = '';
+        } catch (e) {
+            this.error = failMessage;
+        }
+    },
+});
+
+export default function registerComponents(Alpine) {
+    // Hero banner rotation (banner database theke ashe)
+    Alpine.data('heroSlider', (total) => ({
+        i: 0,
+        n: total,
+        timer: null,
+        init() {
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (this.n > 1 && !reduce) {
+                this.timer = setInterval(() => {
+                    this.i = (this.i + 1) % this.n;
+                }, 7000);
+            }
+        },
+        go(index) {
+            this.i = index;
+            clearInterval(this.timer);
+        },
+    }));
+
+    // Menu: category filter + live search
+    Alpine.data('menuBrowser', (catalog) => ({
+        catalog,
+        byId: {},
+        filter: 'all',
+        query: '',
+
+        init() {
+            this.byId = Object.fromEntries(this.catalog.map((p) => [p.id, p]));
+        },
+
+        matches(p) {
+            const q = this.query.trim().toLowerCase();
+            const inCategory = this.filter === 'all' || p.category === this.filter;
+            const inText =
+                q === '' || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+            return inCategory && inText;
+        },
+
+        visible(id) {
+            const p = this.byId[id];
+            return p ? this.matches(p) : false;
+        },
+
+        get count() {
+            return this.catalog.filter((p) => this.matches(p)).length;
+        },
+
+        reset() {
+            this.filter = 'all';
+            this.query = '';
+        },
+    }));
+
+    // Live table availability board (30 sec)
+    Alpine.data('tableBoard', (initial, url) =>
+        poller(initial, url, 30, 'Live status is unavailable. Showing the last known view.'),
+    );
+
+    // Pickup board: live order status (15 sec)
+    Alpine.data('orderBoard', (initial, url) => ({
+        ...poller(initial, url, 15, 'Live orders are unavailable. Showing the last known view.'),
+        icon(status) {
+            return { pending: 'ph-clock', brewing: 'ph-coffee', ready: 'ph-check-circle' }[status] || 'ph-clock';
+        },
+    }));
+
+    // Coffee customizer
+    Alpine.data('customizer', (products, options) => ({
+        products,
+        options,
+        groups: [
+            { type: 'size', label: 'Size' },
+            { type: 'milk', label: 'Milk type' },
+            { type: 'sugar', label: 'Sugar level' },
+        ],
+        open: false,
+        product: null,
+        selected: { size: null, milk: null, sugar: null },
+        qty: 1,
+        adding: false,
+        error: '',
+
+        money(value) {
+            return Alpine.store('cart').money(value);
+        },
+
+        openFor(id) {
+            const product = this.products.find((p) => p.id === id);
+            if (!product) return;
+
+            this.product = product;
+            for (const type of Object.keys(this.selected)) {
+                const list = this.options[type] || [];
+                this.selected[type] = (list.find((o) => o.is_default) || list[0] || {}).id ?? null;
+            }
+            this.qty = 1;
+            this.error = '';
+            this.open = true;
+            document.body.classList.add('overflow-hidden');
+        },
+
+        close() {
+            if (!this.open) return;
+            this.open = false;
+            document.body.classList.remove('overflow-hidden');
+        },
+
+        select(type, id) {
+            this.selected[type] = id;
+        },
+
+        isSelected(type, id) {
+            return this.selected[type] === id;
+        },
+
+        current(type) {
+            return (this.options[type] || []).find((o) => o.id === this.selected[type]) || null;
+        },
+
+        get unitPrice() {
+            if (!this.product) return 0;
+            const size = Number(this.current('size')?.price_modifier || 0);
+            const milk = Number(this.current('milk')?.price_modifier || 0);
+            return this.product.price + size + milk;
+        },
+
+        get total() {
+            return this.unitPrice * this.qty;
+        },
+
+        get cupScale() {
+            return CUP_SCALE[this.current('size')?.name] ?? 1;
+        },
+
+        get liquidColor() {
+            return LIQUID_COLORS[this.current('milk')?.name] ?? '#6B3F1F';
+        },
+
+        get cubes() {
+            const list = this.options.sugar || [];
+            const index = list.findIndex((o) => o.id === this.selected.sugar);
+            return Array.from({ length: Math.max(0, index) }, (_, n) => n);
+        },
+
+        async add() {
+            this.adding = true;
+            this.error = '';
+            try {
+                await Alpine.store('cart').add({
+                    product_id: this.product.id,
+                    size_id: this.selected.size,
+                    milk_id: this.selected.milk,
+                    sugar_id: this.selected.sugar,
+                    quantity: this.qty,
+                });
+                const name = this.product.name;
+                this.close();
+                Alpine.store('toast').show(`${name} added to your cart`);
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.adding = false;
+            }
+        },
+    }));
+}

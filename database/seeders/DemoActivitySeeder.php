@@ -35,9 +35,12 @@ class DemoActivitySeeder extends Seeder
         $sugars = CustomizationOption::where('type', OptionType::Sugar->value)->get();
 
         for ($i = 1; $i <= 36; $i++) {
-            
             $customer = $i <= 6 ? $demo : $customers->random();
             $placedAt = now()->subDays(random_int(0, 29))->subMinutes(random_int(5, 600));
+
+            if ($i >= 7 && $i <= 12) {
+                $placedAt = now()->subMinutes(random_int(3, 90));
+            }
 
             $status = $placedAt->isToday()
                 ? Arr::random([OrderStatus::Pending, OrderStatus::Brewing, OrderStatus::Ready])
@@ -112,7 +115,6 @@ class DemoActivitySeeder extends Seeder
         $customers = User::where('role', UserRole::Customer->value)->get();
         $tables = RestaurantTable::all();
 
-       
         $slots = [
             '10:00:00' => '12:00:00',
             '12:00:00' => '14:00:00',

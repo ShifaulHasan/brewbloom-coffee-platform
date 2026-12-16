@@ -12,9 +12,17 @@
     p {
         text-wrap: pretty;
     }
+    [x-cloak] {
+        display: none !important;
+    }
+    :focus-visible {
+        outline: 2px solid #D9A066;
+        outline-offset: 2px;
+    }
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
         }
     }
@@ -52,18 +60,99 @@
     .caption-4 { @apply text-xs font-medium; }
     .caption-5 { @apply text-xs font-normal; }
 
+    /* Main button: 8px upore niche, 12px dui pashe */
     .btn-primary {
         @apply button-md inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-2 text-ink-900
-               transition-transform duration-500 ease-weighted
+               transition-[transform,background-color] duration-500 ease-weighted
                hover:bg-brand-400 hover:-translate-y-0.5
-               active:scale-[0.98]
-               focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400;
+               active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+    }
+
+    .btn-secondary {
+        @apply button-md inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-white
+               transition-[transform,background-color] duration-500 ease-weighted
+               hover:bg-ink-500 active:scale-[0.98];
+    }
+
+    .icon-btn {
+        @apply relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-xl text-white
+               transition-[transform,background-color] duration-500 ease-weighted
+               hover:bg-ink-500 active:scale-[0.98];
+    }
+
+    .icon-btn-sm {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-base text-white
+               transition-[transform,background-color] duration-500 ease-weighted
+               hover:bg-ink-500 active:scale-[0.98] disabled:opacity-50;
     }
 }
 
+/* Hero heading: shudhu lekha-r upor gradient */
 .heading-gradient {
     background-image: linear-gradient(to right, #FFFFFF, #9B9B9B);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+}
+
+/* Scroll reveal: 32px upore uthe, 700ms-e fade in. Ekbar-i choley */
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* Tagline: prothome 30% opacity, shobdo ek ek kore full */
+.js .tagline-word {
+    opacity: 0.3;
+    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js .tagline-word.is-lit {
+    opacity: 1;
+}
+
+/* Steam */
+@keyframes steam-rise {
+    0%   { opacity: 0; transform: translateY(0); }
+    30%  { opacity: 0.55; }
+    100% { opacity: 0; transform: translateY(-16px); }
+}
+.steam-path {
+    animation: steam-rise 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.steam-path:nth-child(2) { animation-delay: 0.8s; }
+.steam-path:nth-child(3) { animation-delay: 1.6s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] { transform: none; }
+    .steam-path { animation: none !important; opacity: 0.4; }
+}
+/* Cart badge bump */
+@keyframes bump {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+.badge-bump {
+    animation: bump 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hero coffee bean */
+@keyframes bean-float {
+    from { transform: translateY(0) rotate(0deg); }
+    to   { transform: translateY(-12px) rotate(18deg); }
+}
+.bean {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bean-float 4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+    animation-delay: var(--d, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bean, .badge-bump { animation: none !important; }
 }

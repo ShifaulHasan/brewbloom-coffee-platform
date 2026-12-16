@@ -23,7 +23,7 @@ return new class extends Migration
             $table->text('note')->nullable();
             $table->timestamps();
 
-            $table->index(['restaurant_table_id', 'reservation_date', 'start_time']);
+          $table->index(['restaurant_table_id', 'reservation_date', 'start_time'], 'res_table_date_start_idx');
         });
     }
 
