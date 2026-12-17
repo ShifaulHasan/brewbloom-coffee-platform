@@ -31,7 +31,7 @@
                 <i class="ph ph-shopping-bag text-6xl text-white/30" aria-hidden="true"></i>
                 <p class="title-2">Your cart is empty</p>
                 <p class="body-6 max-w-hero text-white/60">Pick a coffee from the menu and it will show up here.</p>
-                <a href="#menu" class="btn-primary" @click="$store.cart.hide()">See the menu</a>
+                <a href="{{ route('home') }}#menu" class="btn-primary" @click="$store.cart.hide()">See the menu</a>
             </div>
 
             {{-- Items --}}

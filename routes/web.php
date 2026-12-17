@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\DemoLoginController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderBoardController;
@@ -18,3 +21,22 @@ Route::prefix('cart')->name('cart.')->group(function () {
     Route::delete('/items/{key}', [CartController::class, 'destroy'])
         ->name('destroy')->where('key', '[a-f0-9]{32}');
 });
+
+// Guest only 
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
+    Route::post('/demo-login/{role}', DemoLoginController::class)
+        ->name('demo.login')->where('role', 'admin|customer');
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// Legal pages
+Route::view('/privacy', 'legal.privacy')->name('privacy');
+Route::view('/terms', 'legal.terms')->name('terms');
+
+
+Route::fallback(fn () => abort(404));
