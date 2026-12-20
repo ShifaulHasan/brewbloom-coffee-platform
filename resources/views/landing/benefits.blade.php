@@ -22,8 +22,8 @@
 
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($benefits as [$icon, $title, $text])
-                <li class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-700 p-6">
-                    <i class="ph {{ $icon }} text-3xl text-brand-400" aria-hidden="true"></i>
+                <li class="group flex flex-col gap-3 rounded-2xl border border-white/10 bg-ink-700 p-6 transition-[transform,border-color] duration-500 ease-weighted hover:-translate-y-1 hover:border-brand-500/60">
+                    <i class="ph {{ $icon }} text-3xl text-brand-400 transition-transform duration-500 ease-weighted group-hover:scale-110" aria-hidden="true"></i>
                     <h3 class="title-2">{{ $title }}</h3>
                     <p class="body-6 text-white/60">{{ $text }}</p>
                 </li>

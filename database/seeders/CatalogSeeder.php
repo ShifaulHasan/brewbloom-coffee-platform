@@ -50,6 +50,8 @@ class CatalogSeeder extends Seeder
                 'special_price' => $special,
                 'is_special' => $special !== null,
                 'is_customizable' => $customizable,
+                'is_sold_out' => $name === 'Almond Danish',
+                'stock_note' => $name === 'Almond Danish' ? 'Sold out for today. A fresh batch is baked tomorrow morning.' : null,
                 'image_path' => 'menu/' . Str::slug($name) . '.jpg',
             ]);
         }

@@ -32,6 +32,13 @@
     @include('partials.footer')
     @include('partials.cart-drawer')
     @include('partials.toast')
+    @if (auth()->user()?->isAdmin())
+        <div class="fixed bottom-4 left-4 z-40 flex max-w-xs items-center gap-2 rounded-xl border border-white/10 bg-ink-700 px-3 py-2">
+            <i class="ph ph-shield-check text-xl text-brand-400" aria-hidden="true"></i>
+            <p class="caption-2 text-white/70">Admin view. Ordering is turned off for admin accounts.</p>
+            <a href="{{ route('admin.dashboard') }}" class="button-sm shrink-0 text-brand-400 hover:underline">Open dashboard</a>
+        </div>
+    @endif
     @stack('modals')
 </body>
 </html>

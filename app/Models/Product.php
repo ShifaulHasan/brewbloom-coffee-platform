@@ -12,7 +12,7 @@ class Product extends Model
 {
     protected $fillable = [
         'category_id', 'name', 'slug', 'description', 'base_price',
-        'special_price', 'image_path', 'is_available', 'is_special', 'is_customizable',
+        'special_price', 'image_path', 'is_available', 'is_sold_out', 'stock_note', 'is_special', 'is_customizable',
     ];
 
     protected function casts(): array
@@ -21,12 +21,12 @@ class Product extends Model
             'base_price' => 'decimal:2',
             'special_price' => 'decimal:2',
             'is_available' => 'boolean',
+            'is_sold_out' => 'boolean',
             'is_special' => 'boolean',
             'is_customizable' => 'boolean',
         ];
     }
 
-    // Special হলে special_price, নইলে base_price
     protected function currentPrice(): Attribute
     {
         return Attribute::get(fn () => (float) (
@@ -36,7 +36,6 @@ class Product extends Model
         ));
     }
 
-    // ছবির ফাইল থাকলে URL, না থাকলে null (তখন আইকন দেখানো হবে)
     protected function imageUrl(): Attribute
     {
         return Attribute::get(fn () => $this->image_path

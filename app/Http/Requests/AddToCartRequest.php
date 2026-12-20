@@ -3,18 +3,25 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 class AddToCartRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return ! $this->user()?->isAdmin();
+    }
+
+    protected function failedAuthorization(): void
+    {
+        throw new HttpResponseException(response()->json([
+            'message' => 'Admin accounts manage the shop and cannot place orders. Sign in with a customer account to order.',
+        ], 403));
     }
 
     public function rules(): array
     {
-        
         $option = fn (string $type) => Rule::exists('customization_options', 'id')
             ->where('type', $type)
             ->where('is_active', true);

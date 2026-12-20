@@ -9,6 +9,7 @@ use App\Models\CustomizationOption;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Testimonial;
+use App\Support\ProductArt;
 
 class LandingPageService
 {
@@ -22,7 +23,6 @@ class LandingPageService
     {
         $categories = Category::active()->get();
 
-       
         $products = Product::available()
             ->whereIn('category_id', $categories->pluck('id'))
             ->with('category:id,name,slug')
@@ -43,6 +43,9 @@ class LandingPageService
             'customizable' => $p->is_customizable,
             'category' => $p->category->slug,
             'image' => $p->image_url,
+            'art' => ProductArt::for($p->slug, $p->category->slug),
+            'sold_out' => $p->is_sold_out,
+            'stock_note' => $p->stock_note,
         ])->values()->all();
 
         $options = CustomizationOption::where('is_active', true)
@@ -63,7 +66,6 @@ class LandingPageService
             'count' => $testimonials->count(),
         ];
 
-       
         $stats = [
             'menu_items' => count($catalog),
             'orders_served' => Order::where('status', OrderStatus::Completed->value)->count(),

@@ -156,3 +156,46 @@
 @media (prefers-reduced-motion: reduce) {
     .bean, .badge-bump { animation: none !important; }
 }
+
+/* Jibonto product illustration (shudhu transform ar opacity) */
+@keyframes art-steam {
+    0%   { opacity: 0; transform: translateY(6px); }
+    40%  { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes art-bob {
+    from { transform: translateY(0) rotate(-4deg); }
+    to   { transform: translateY(-4px) rotate(4deg); }
+}
+@keyframes art-drop {
+    0%   { opacity: 0; transform: translateY(0); }
+    20%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(22px); }
+}
+@keyframes art-twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50%      { opacity: 1; transform: scale(1); }
+}
+@keyframes art-float {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-4px); }
+}
+
+.art-steam, .art-bob, .art-drop, .art-twinkle, .art-float {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-iteration-count: infinite;
+    animation-delay: var(--d, 0s);
+}
+.art-steam   { animation-name: art-steam;   animation-duration: 3s; }
+.art-bob     { animation-name: art-bob;     animation-duration: 3s;   animation-direction: alternate; }
+.art-drop    { animation-name: art-drop;    animation-duration: 3.6s; }
+.art-twinkle { animation-name: art-twinkle; animation-duration: 2.6s; }
+.art-float   { animation-name: art-float;   animation-duration: 4s;   animation-direction: alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+    .art-steam, .art-bob, .art-drop, .art-twinkle, .art-float { animation: none !important; }
+    .art-steam { opacity: 0.35; }
+    .art-drop, .art-twinkle { opacity: 0; }
+}

@@ -1,5 +1,4 @@
 @php
-    // Home-e thakle '#menu', onno page-e thakle 'home#menu'
     $base = request()->routeIs('home') ? '' : route('home');
 
     $navLinks = [
@@ -32,12 +31,14 @@
         </ul>
 
         <div class="flex items-center gap-2">
-            <button type="button" class="icon-btn" :class="$store.cart.bumped && 'badge-bump'"
-                    @click="$store.cart.show()" aria-label="Open your cart">
-                <i class="ph ph-shopping-bag" aria-hidden="true"></i>
-                <span x-show="$store.cart.count > 0" x-text="$store.cart.count" x-cloak
-                      class="caption-3 absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-ink-900"></span>
-            </button>
+            @unless (auth()->user()?->isAdmin())
+                <button type="button" class="icon-btn" :class="$store.cart.bumped && 'badge-bump'"
+                        @click="$store.cart.show()" aria-label="Open your cart">
+                    <i class="ph ph-shopping-bag" aria-hidden="true"></i>
+                    <span x-show="$store.cart.count > 0" x-text="$store.cart.count" x-cloak
+                          class="caption-3 absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-ink-900"></span>
+                </button>
+            @endunless
 
             @guest
                 <a href="{{ route('login') }}" class="btn-secondary button-sm hidden md:inline-flex">Sign in</a>
@@ -55,7 +56,7 @@
                          x-transition:enter="transition duration-500 ease-weighted"
                          x-transition:enter-start="translate-y-2 opacity-0"
                          x-transition:enter-end="translate-y-0 opacity-100"
-                         class="absolute right-0 top-full mt-2 flex w-64 flex-col gap-1 rounded-xl border border-white/10 bg-ink-700 p-2">
+                         class="absolute right-0 top-full mt-2 flex w-max max-w-xs flex-col gap-1 rounded-xl border border-white/10 bg-ink-700 p-2">
                         <div class="flex flex-col gap-1 px-3 py-2">
                             <p class="title-4">{{ auth()->user()->name }}</p>
                             <p class="caption-2 truncate text-white/60">{{ auth()->user()->email }}</p>
@@ -63,6 +64,14 @@
                                 {{ number_format(auth()->user()->loyalty_points) }} loyalty points
                             </p>
                         </div>
+
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}"
+                               class="body-5 flex items-center gap-2 rounded px-3 py-2 transition-colors duration-300 ease-weighted hover:bg-ink-500">
+                                <i class="ph ph-shield-check" aria-hidden="true"></i>
+                                Admin dashboard
+                            </a>
+                        @endif
 
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -88,7 +97,6 @@
         </div>
     </nav>
 
-    {{-- Mobile: full height panel, links ek ek kore ashe (60ms gap, 24px upore uthe) --}}
     <div id="mobile-menu"
          class="fixed inset-0 z-0 bg-ink-800/95 backdrop-blur-xl transition-[opacity,visibility] duration-500 ease-weighted md:hidden"
          :class="open ? 'visible opacity-100' : 'invisible opacity-0'">
@@ -114,6 +122,9 @@
                     <form method="POST" action="{{ route('logout') }}" class="flex flex-col gap-2">
                         @csrf
                         <p class="body-5 text-white/60">{{ auth()->user()->name }}</p>
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="btn-primary button-md self-start">Admin dashboard</a>
+                        @endif
                         <button type="submit" class="btn-secondary button-md self-start">
                             <i class="ph ph-sign-out" aria-hidden="true"></i>
                             Sign out

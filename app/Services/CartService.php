@@ -25,9 +25,16 @@ class CartService
             ]);
         }
 
+        if ($product->is_sold_out) {
+            throw ValidationException::withMessages([
+                'product_id' => $product->stock_note
+                    ? "{$product->name} is sold out. {$product->stock_note}"
+                    : "{$product->name} is sold out right now.",
+            ]);
+        }
+
         $resolved = $this->pricing->resolveChoices($product, $choices);
 
-        
         $key = md5($product->id . '|' . implode('|', $resolved));
 
         $lines = $this->lines();
@@ -73,6 +80,7 @@ class CartService
             return ['items' => [], 'subtotal' => 0, 'count' => 0];
         }
 
+     
         $products = Product::whereIn('id', array_unique(array_column($lines, 'product_id')))
             ->get()->keyBy('id');
 
@@ -95,6 +103,7 @@ class CartService
         foreach ($lines as $key => $line) {
             $product = $products->get($line['product_id']);
 
+            // Menu theke lukiye dile (hidden) line-ta bad
             if (! $product || ! $product->is_available) {
                 continue;
             }
@@ -117,10 +126,13 @@ class CartService
                 'unit_price' => $unit,
                 'quantity' => $line['quantity'],
                 'line_total' => $lineTotal,
+                'sold_out' => $product->is_sold_out,
             ];
 
-            $subtotal += $lineTotal;
-            $count += $line['quantity'];
+            if (! $product->is_sold_out) {
+                $subtotal += $lineTotal;
+                $count += $line['quantity'];
+            }
         }
 
         return ['items' => $items, 'subtotal' => round($subtotal, 2), 'count' => $count];

@@ -1,4 +1,4 @@
-@props(['name', 'label', 'type' => 'text', 'hint' => null])
+@props(['name', 'label', 'type' => 'text', 'hint' => null, 'value' => null])
 
 @php
     $id = 'field-' . $name;
@@ -12,7 +12,7 @@
 
     <div class="flex items-center rounded-lg border bg-ink-700 transition-colors duration-300 ease-weighted focus-within:border-brand-500 {{ $error ? 'border-red-400' : 'border-white/10' }}">
         <input id="{{ $id }}" name="{{ $name }}"
-               @if ($isPassword) :type="show ? 'text' : 'password'" @else type="{{ $type }}" value="{{ old($name) }}" @endif
+               @if ($isPassword) :type="show ? 'text' : 'password'" @else type="{{ $type }}" value="{{ old($name, $value) }}" @endif
                aria-invalid="{{ $error ? 'true' : 'false' }}"
                @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
                {{ $attributes->merge(['class' => 'body-3 w-full border-0 bg-transparent px-3 py-2 text-white placeholder-white/40 focus:ring-0 focus-visible:outline-none']) }}>
