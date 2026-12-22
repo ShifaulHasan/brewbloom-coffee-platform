@@ -13,8 +13,11 @@
     @php
         $adminLinks = [
             ['Dashboard', 'admin.dashboard', 'ph-house', 'admin.dashboard'],
+            ['Live orders', 'admin.orders.index', 'ph-receipt', 'admin.orders.*'],
             ['Menu items', 'admin.products.index', 'ph-coffee', 'admin.products.*'],
             ['Categories', 'admin.categories.index', 'ph-storefront', 'admin.categories.*'],
+            ['Banners', 'admin.banners.index', 'ph-sliders-horizontal', 'admin.banners.*'],
+            ['Tables', 'admin.tables.index', 'ph-armchair', 'admin.tables.*'],
         ];
     @endphp
 

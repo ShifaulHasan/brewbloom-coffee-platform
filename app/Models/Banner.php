@@ -7,6 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Banner extends Model
 {
+    public const DESTINATIONS = [
+        '#menu' => 'The menu',
+        '#live' => 'Pickup board',
+        '#reservations' => 'Live tables',
+        '#how' => 'How it works',
+        '#faq' => 'FAQ',
+        '/register' => 'Create an account page',
+    ];
+
     protected $fillable = [
         'title', 'subtitle', 'image_path', 'button_text', 'button_url', 'sort_order', 'is_active',
     ];

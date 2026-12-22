@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -41,10 +44,21 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
+    // Live orders
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/feed', [OrderController::class, 'feed'])->name('orders.feed');
+    Route::patch('orders/{order}/advance', [OrderController::class, 'advance'])->name('orders.advance');
+    Route::patch('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    // Menu
     Route::resource('products', ProductController::class)->except('show');
     Route::patch('products/{product}/stock', [ProductController::class, 'stock'])->name('products.stock');
-
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
+
+    // Hero banners ar tables
+    Route::resource('banners', BannerController::class)->except('show');
+    Route::patch('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
+    Route::resource('tables', TableController::class)->except('show');
 });
 
 // Legal pages

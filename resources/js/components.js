@@ -1,7 +1,7 @@
 const LIQUID_COLORS = { Regular: '#6B3F1F', Almond: '#A67B50', Oat: '#B88F63' };
 const CUP_SCALE = { Small: 0.85, Medium: 1, Large: 1.15 };
 
-// Live data poller: server theke nijer-i refresh hoy
+
 const poller = (initial, url, seconds, failMessage) => ({
     data: initial,
     error: '',
@@ -24,7 +24,7 @@ const poller = (initial, url, seconds, failMessage) => ({
 });
 
 export default function registerComponents(Alpine) {
-    // Hero banner rotation (banner database theke ashe)
+   
     Alpine.data('heroSlider', (total) => ({
         i: 0,
         n: total,
@@ -43,7 +43,7 @@ export default function registerComponents(Alpine) {
         },
     }));
 
-    // Menu: category filter + live search
+
     Alpine.data('menuBrowser', (catalog) => ({
         catalog,
         byId: {},
@@ -77,16 +77,80 @@ export default function registerComponents(Alpine) {
         },
     }));
 
-    // Live table availability board (30 sec)
     Alpine.data('tableBoard', (initial, url) =>
         poller(initial, url, 30, 'Live status is unavailable. Showing the last known view.'),
     );
 
-    // Pickup board: live order status (15 sec)
+   
     Alpine.data('orderBoard', (initial, url) => ({
         ...poller(initial, url, 15, 'Live orders are unavailable. Showing the last known view.'),
         icon(status) {
             return { pending: 'ph-clock', brewing: 'ph-coffee', ready: 'ph-check-circle' }[status] || 'ph-clock';
+        },
+    }));
+
+   
+    Alpine.data('adminOrders', (initial, urls) => ({
+        board: initial,
+        urls,
+        columns: [
+            { key: 'pending', label: 'Pending', icon: 'ph-clock', cta: 'Start brewing', empty: 'No pending orders.' },
+            { key: 'brewing', label: 'Brewing', icon: 'ph-coffee', cta: 'Mark ready', empty: 'Nothing is brewing.' },
+            { key: 'ready', label: 'Ready for pickup', icon: 'ph-check-circle', cta: 'Hand over', empty: 'No orders waiting at the counter.' },
+        ],
+        busyId: null,
+        confirmId: null,
+        error: '',
+        timer: null,
+
+        init() {
+            this.timer = setInterval(() => this.refresh(), 10000);
+        },
+
+        async refresh() {
+     
+            if (this.busyId) return;
+
+            try {
+                const response = await fetch(this.urls.feed, { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('failed');
+                this.board = await response.json();
+                this.error = '';
+            } catch (e) {
+                this.error = 'Could not refresh the board. Showing the last known view.';
+            }
+        },
+
+        async act(order, action) {
+            this.busyId = order.id;
+            this.error = '';
+
+            try {
+                const response = await fetch(this.urls[action].replace('__ID__', order.id), {
+                    method: 'PATCH',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                    },
+                    
+                    body: JSON.stringify({ from: order.status }),
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok) {
+                    this.board = data;
+                } else {
+                    this.error = data.message || 'Could not update the order.';
+                    if (data.board) this.board = data.board;
+                }
+            } catch (e) {
+                this.error = 'Could not update the order. Check your connection and try again.';
+            } finally {
+                this.busyId = null;
+                this.confirmId = null;
+            }
         },
     }));
 
