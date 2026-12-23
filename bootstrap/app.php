@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
      
         $middleware->redirectUsersTo('/');
+
+        // SSLCommerz bairer site theke POST kore, tai CSRF token thakbe na
+        $middleware->validateCsrfTokens(except: ['payment/sslcommerz/*']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

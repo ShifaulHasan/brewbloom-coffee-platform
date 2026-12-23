@@ -14,6 +14,7 @@ class AdminOrderBoardService
 
     
         $live = Order::with(['user:id,name', 'items'])
+            ->kitchenVisible()
             ->whereIn('status', $liveValues)
             ->orderBy('created_at') 
             ->get();

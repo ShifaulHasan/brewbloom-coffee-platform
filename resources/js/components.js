@@ -154,6 +154,43 @@ export default function registerComponents(Alpine) {
         },
     }));
 
+    // Customer order tracking: admin button chaple nijei bodle jay
+    Alpine.data('orderTracker', (initial, url) => ({
+        state: initial,
+        timer: null,
+        steps: [
+            { key: 'pending', label: 'Order received', hint: 'Waiting for the kitchen', icon: 'ph-receipt' },
+            { key: 'brewing', label: 'Brewing', hint: 'Your drink is being made', icon: 'ph-coffee' },
+            { key: 'ready', label: 'Ready', hint: 'Collect it at the counter', icon: 'ph-check-circle' },
+            { key: 'completed', label: 'Collected', hint: 'Enjoy. Points are added', icon: 'ph-medal' },
+        ],
+
+        init() {
+            this.timer = setInterval(() => this.refresh(), 8000);
+        },
+
+        get index() {
+            return this.steps.findIndex((s) => s.key === this.state.status);
+        },
+
+        get finished() {
+            return ['completed', 'cancelled'].includes(this.state.status);
+        },
+
+        async refresh() {
+            try {
+                const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('failed');
+                this.state = await response.json();
+
+                // Order sesh ar receipt toiri hole ar poll korar dorkar nei
+                if (this.finished && this.state.receipt_ready) clearInterval(this.timer);
+            } catch (e) {
+                // Chup kore pore abar cheshta korbe
+            }
+        },
+    }));
+
     // Coffee customizer
     Alpine.data('customizer', (products, options) => ({
         products,

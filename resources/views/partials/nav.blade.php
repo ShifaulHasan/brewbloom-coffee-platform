@@ -73,6 +73,14 @@
                             </a>
                         @endif
 
+                        @unless (auth()->user()->isAdmin())
+                            <a href="{{ route('orders.index') }}"
+                               class="body-5 flex items-center gap-2 rounded px-3 py-2 transition-colors duration-300 ease-weighted hover:bg-ink-500">
+                                <i class="ph ph-receipt" aria-hidden="true"></i>
+                                My orders
+                            </a>
+                        @endunless
+
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit"
@@ -125,6 +133,9 @@
                         @if (auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="btn-primary button-md self-start">Admin dashboard</a>
                         @endif
+                        @unless (auth()->user()->isAdmin())
+                            <a href="{{ route('orders.index') }}" class="btn-secondary button-md self-start">My orders</a>
+                        @endunless
                         <button type="submit" class="btn-secondary button-md self-start">
                             <i class="ph ph-sign-out" aria-hidden="true"></i>
                             Sign out

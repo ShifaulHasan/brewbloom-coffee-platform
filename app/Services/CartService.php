@@ -72,6 +72,11 @@ class CartService
         session([self::SESSION_KEY => $lines]);
     }
 
+    public function clear(): void
+    {
+        session()->forget(self::SESSION_KEY);
+    }
+
     public function summary(): array
     {
         $lines = $this->lines();

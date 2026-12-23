@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Jobs\GenerateReceiptPdf;
 use App\Models\LoyaltyTransaction;
 use App\Models\Order;
 use App\Models\User;
@@ -76,6 +77,9 @@ class OrderStatusService
   
     private function complete(Order $order): void
     {
+        // Hand over holei taka paoa gelo, tai receipt-e "Paid" ashbe
+        GenerateReceiptPdf::dispatch($order->id)->afterCommit();
+
         if ($order->payment_status !== PaymentStatus::Paid) {
             $order->payment_status = PaymentStatus::Paid;
             $order->payment_method ??= 'cash';

@@ -84,8 +84,15 @@
                 <span class="body-2">Subtotal</span>
                 <span class="title-2" x-text="$store.cart.money($store.cart.subtotal)"></span>
             </div>
-            <button type="button" class="btn-primary w-full" disabled>Checkout</button>
-            <p class="caption-2 text-white/60">Online checkout opens in the next build phase.</p>
+            <a href="{{ route('checkout.show') }}" class="btn-primary w-full"
+               :class="$store.cart.hasSoldOut && 'pointer-events-none opacity-50'"
+               :aria-disabled="$store.cart.hasSoldOut">
+                Checkout
+            </a>
+            <p class="caption-2 text-white/60" x-show="$store.cart.hasSoldOut">Remove the sold out items to continue.</p>
+            @guest
+                <p class="caption-2 text-white/60">You will be asked to sign in before you pay.</p>
+            @endguest
         </div>
     </aside>
 </div>

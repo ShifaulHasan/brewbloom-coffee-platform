@@ -24,6 +24,7 @@
     </a>
 
     @include('partials.nav')
+    @include('partials.flash')
 
     <main id="main">
         @yield('content')

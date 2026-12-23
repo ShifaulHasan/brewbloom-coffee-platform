@@ -16,7 +16,7 @@ class AdminStatsService
         $today = Order::whereDate('created_at', today());
 
         // ek query-te tin status-er gonona
-        $waiting = Order::whereIn('status', [OrderStatus::Pending->value, OrderStatus::Brewing->value, OrderStatus::Ready->value])
+        $waiting = Order::kitchenVisible()->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Brewing->value, OrderStatus::Ready->value])
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');

@@ -10,8 +10,11 @@ use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderBoardController;
+use App\Http\Controllers\SslCommerzCallbackController;
 use App\Http\Controllers\TableAvailabilityController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +42,26 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+// Customer: checkout ar nijer order
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    Route::get('/orders', [CustomerOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [CustomerOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::get('/orders/{order}/status', [CustomerOrderController::class, 'status'])->whereNumber('order')->name('orders.status');
+    Route::get('/orders/{order}/receipt', [CustomerOrderController::class, 'receipt'])->whereNumber('order')->name('orders.receipt');
+    Route::post('/orders/{order}/pay', [CustomerOrderController::class, 'pay'])->whereNumber('order')->name('orders.pay');
+});
+
+// SSLCommerz callback (login chhara, CSRF chhara)
+Route::prefix('payment/sslcommerz')->name('payment.sslcommerz.')->group(function () {
+    Route::match(['get', 'post'], 'success', [SslCommerzCallbackController::class, 'success'])->name('success');
+    Route::match(['get', 'post'], 'fail', [SslCommerzCallbackController::class, 'fail'])->name('fail');
+    Route::match(['get', 'post'], 'cancel', [SslCommerzCallbackController::class, 'cancel'])->name('cancel');
+    Route::post('ipn', [SslCommerzCallbackController::class, 'ipn'])->name('ipn');
+});
 
 // Admin: login + admin role dui-i lagbe
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

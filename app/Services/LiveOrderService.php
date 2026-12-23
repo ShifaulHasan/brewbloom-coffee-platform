@@ -14,6 +14,7 @@ class LiveOrderService
         $liveValues = array_map(fn (OrderStatus $s) => $s->value, self::LIVE);
 
         $orders = Order::query()
+            ->kitchenVisible()
             ->whereIn('status', $liveValues)
             ->whereDate('created_at', today())
             ->withSum('items', 'quantity')
@@ -30,6 +31,7 @@ class LiveOrderService
             ->values();
 
         $counts = Order::query()
+            ->kitchenVisible()
             ->whereIn('status', $liveValues)
             ->whereDate('created_at', today())
             ->selectRaw('status, count(*) as total')

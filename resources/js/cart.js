@@ -50,6 +50,10 @@ export default function registerCart(Alpine) {
         count: 0,
         error: '',
 
+        get hasSoldOut() {
+            return this.items.some((i) => i.sold_out);
+        },
+
         init() {
             this.refresh();
         },
