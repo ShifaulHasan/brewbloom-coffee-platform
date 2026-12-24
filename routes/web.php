@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\TableController;
 use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\LoginController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\CustomerReservationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderBoardController;
 use App\Http\Controllers\SslCommerzCallbackController;
@@ -53,6 +56,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}/status', [CustomerOrderController::class, 'status'])->whereNumber('order')->name('orders.status');
     Route::get('/orders/{order}/receipt', [CustomerOrderController::class, 'receipt'])->whereNumber('order')->name('orders.receipt');
     Route::post('/orders/{order}/pay', [CustomerOrderController::class, 'pay'])->whereNumber('order')->name('orders.pay');
+
+    // Account
+    Route::get('/account', [AccountController::class, 'show'])->name('account.show');
+    Route::patch('/account', [AccountController::class, 'update'])->name('account.update');
+
+    // Table reservation
+    Route::get('/reservations/create', [CustomerReservationController::class, 'create'])->name('reservations.create');
+    Route::get('/reservations/availability', [CustomerReservationController::class, 'availability'])->name('reservations.availability');
+    Route::post('/reservations', [CustomerReservationController::class, 'store'])->name('reservations.store');
+    Route::delete('/reservations/{reservation}', [CustomerReservationController::class, 'destroy'])
+        ->whereNumber('reservation')->name('reservations.destroy');
 });
 
 // SSLCommerz callback (login chhara, CSRF chhara)
@@ -82,6 +96,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('banners', BannerController::class)->except('show');
     Route::patch('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
     Route::resource('tables', TableController::class)->except('show');
+    Route::get('reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
+    Route::patch('reservations/{reservation}/cancel', [AdminReservationController::class, 'cancel'])->name('reservations.cancel');
 });
 
 // Legal pages

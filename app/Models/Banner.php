@@ -14,6 +14,7 @@ class Banner extends Model
         '#how' => 'How it works',
         '#faq' => 'FAQ',
         '/register' => 'Create an account page',
+        '/reservations/create' => 'Reserve a table page',
     ];
 
     protected $fillable = [
