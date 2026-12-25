@@ -18,6 +18,7 @@
             ['Categories', 'admin.categories.index', 'ph-storefront', 'admin.categories.*'],
             ['Banners', 'admin.banners.index', 'ph-sliders-horizontal', 'admin.banners.*'],
             ['Tables', 'admin.tables.index', 'ph-armchair', 'admin.tables.*'],
+            ['Reservations', 'admin.reservations.index', 'ph-clock', 'admin.reservations.*'],
         ];
     @endphp
 

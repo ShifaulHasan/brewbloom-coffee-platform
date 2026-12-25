@@ -73,6 +73,12 @@
                             </a>
                         @endif
 
+                        <a href="{{ route('account.show') }}"
+                           class="body-5 flex items-center gap-2 rounded px-3 py-2 transition-colors duration-300 ease-weighted hover:bg-ink-500">
+                            <i class="ph ph-user" aria-hidden="true"></i>
+                            My account
+                        </a>
+
                         @unless (auth()->user()->isAdmin())
                             <a href="{{ route('orders.index') }}"
                                class="body-5 flex items-center gap-2 rounded px-3 py-2 transition-colors duration-300 ease-weighted hover:bg-ink-500">
@@ -133,6 +139,7 @@
                         @if (auth()->user()->isAdmin())
                             <a href="{{ route('admin.dashboard') }}" class="btn-primary button-md self-start">Admin dashboard</a>
                         @endif
+                        <a href="{{ route('account.show') }}" class="btn-secondary button-md self-start">My account</a>
                         @unless (auth()->user()->isAdmin())
                             <a href="{{ route('orders.index') }}" class="btn-secondary button-md self-start">My orders</a>
                         @endunless

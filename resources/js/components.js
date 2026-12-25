@@ -191,6 +191,92 @@ export default function registerComponents(Alpine) {
         },
     }));
 
+    // Table reservation form: din, somoy, guest bachle khali table dekhay
+    Alpine.data('reservationForm', (config) => ({
+        dates: config.dates,
+        slots: config.slots,
+        today: config.today,
+        nowTime: config.nowTime,
+        maxGuests: config.maxGuests,
+        date: config.old.date || config.dates[0].value,
+        start: config.old.start || '',
+        guests: Number(config.old.guests || 2),
+        tableId: config.old.table_id ? Number(config.old.table_id) : null,
+        tables: [],
+        loading: false,
+        loaded: false,
+        error: '',
+        busy: false,
+        seq: 0,
+
+        init() {
+            this.pruneSlot();
+            this.refresh();
+
+            this.$watch('date', () => {
+                this.pruneSlot();
+                this.refresh();
+            });
+            this.$watch('start', () => this.refresh());
+            this.$watch('guests', () => this.refresh());
+        },
+
+        // Aj-er jonno ager somoy-er slot bachai kora jabe na
+        slotPast(slot) {
+            return this.date === this.today && slot.start <= this.nowTime;
+        },
+
+        pruneSlot() {
+            const current = this.slots.find((s) => s.start === this.start);
+            if (current && this.slotPast(current)) this.start = '';
+        },
+
+        get dateLabel() {
+            return this.dates.find((d) => d.value === this.date)?.label ?? '';
+        },
+
+        get slotLabel() {
+            return this.slots.find((s) => s.start === this.start)?.label ?? '';
+        },
+
+        get tableName() {
+            return this.tables.find((t) => t.id === this.tableId)?.name ?? '';
+        },
+
+        async refresh() {
+            // Pichone aager uttor ashle shei-ta fele dibo
+            const run = ++this.seq;
+            this.error = '';
+
+            if (!this.start) {
+                this.tables = [];
+                this.loaded = false;
+                this.loading = false;
+                return;
+            }
+
+            this.loading = true;
+
+            const params = new URLSearchParams({ date: this.date, start: this.start, guests: this.guests });
+
+            try {
+                const response = await fetch(`${config.url}?${params}`, { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('failed');
+                const data = await response.json();
+
+                if (run !== this.seq) return;
+
+                this.tables = data.tables;
+                if (!this.tables.some((t) => t.id === this.tableId)) this.tableId = null;
+                this.loaded = true;
+            } catch (e) {
+                if (run === this.seq) this.error = 'Could not check which tables are free. Please try again.';
+            } finally {
+                if (run === this.seq) this.loading = false;
+            }
+        },
+    }));
+
     // Coffee customizer
     Alpine.data('customizer', (products, options) => ({
         products,

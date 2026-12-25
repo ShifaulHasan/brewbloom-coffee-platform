@@ -9,6 +9,14 @@
             <p class="caption-2 text-white/60" aria-live="polite">
                 Updated <span x-text="data.updated_at"></span>. This board refreshes every 30 seconds.
             </p>
+            @unless (auth()->user()?->isAdmin())
+                <div class="pt-2">
+                    <a href="{{ route('reservations.create') }}" class="btn-primary button-md">
+                        <i class="ph ph-armchair" aria-hidden="true"></i>
+                        Reserve a table
+                    </a>
+                </div>
+            @endunless
         </div>
 
         <p x-show="error" x-text="error" x-cloak role="alert"
