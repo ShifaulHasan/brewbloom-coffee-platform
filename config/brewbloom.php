@@ -22,4 +22,10 @@ return [
             ['20:00', '22:00'],
         ],
     ],
+
+    'loyalty' => [
+        'block_points' => 100,   
+        'block_value' => 50,     
+        'max_share' => 0.5,      
+    ],
 ];
