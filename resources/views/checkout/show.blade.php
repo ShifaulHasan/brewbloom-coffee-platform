@@ -48,8 +48,10 @@
                             <span class="flex flex-col gap-1">
                                 <span class="title-3">Pay online</span>
                                 <span class="caption-2 text-white/60">
-                                    @if ($onlineEnabled)
+                                    @if ($onlineMode === 'sandbox')
                                         Card or mobile banking through the SSLCommerz sandbox. No real money moves.
+                                    @elseif ($onlineMode === 'demo')
+                                        Try the full payment flow on a demo gateway that simulates SSLCommerz. No real money moves.
                                     @else
                                         Online payment is not set up yet.
                                     @endif

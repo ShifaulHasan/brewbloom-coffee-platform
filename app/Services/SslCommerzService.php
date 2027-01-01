@@ -4,20 +4,41 @@ namespace App\Services;
 
 use App\Models\Order;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 class SslCommerzService
 {
+    /** 'sandbox' = asol SSLCommerz key ache, 'demo' = nijeder demo gateway, null = bondho */
+    public function mode(): ?string
+    {
+        if ($this->hasKeys()) {
+            return 'sandbox';
+        }
+
+        return config('services.sslcommerz.demo') ? 'demo' : null;
+    }
+
     public function enabled(): bool
     {
-        return filled(config('services.sslcommerz.store_id'))
-            && filled(config('services.sslcommerz.store_password'));
+        return $this->mode() !== null;
     }
 
     /** Payment page-er URL ferot dey */
     public function initiate(Order $order): string
     {
+        // Prottek chesta-y notun tran_id lage, tai order number-er pore somoy
+        $tranId = $order->order_number . '-' . now()->format('His');
+
+        if (! $this->hasKeys()) {
+            if (! config('services.sslcommerz.demo')) {
+                throw new RuntimeException('Online payment is not configured.');
+            }
+
+            return $this->demoUrl('payment.demo.show', $order, $tranId);
+        }
+
         $user = $order->user;
 
         $response = Http::asForm()->timeout(20)->post($this->base() . '/gwprocess/v4/api.php', [
@@ -25,8 +46,7 @@ class SslCommerzService
             'store_passwd' => config('services.sslcommerz.store_password'),
             'total_amount' => number_format((float) $order->total, 2, '.', ''),
             'currency' => 'BDT',
-            // Prottek chesta-y notun tran_id lage, tai order number-er pore somoy
-            'tran_id' => $order->order_number . '-' . now()->format('His'),
+            'tran_id' => $tranId,
             'success_url' => route('payment.sslcommerz.success'),
             'fail_url' => route('payment.sslcommerz.fail'),
             'cancel_url' => route('payment.sslcommerz.cancel'),
@@ -53,9 +73,14 @@ class SslCommerzService
         return $data['GatewayPageURL'];
     }
 
-    /** SSLCommerz-ke jiggesh kore nishchit hoi taka ashole eshechhe kina (amount shoho) */
+    /** Taka ashole eshechhe kina nishchit hoi (amount shoho) */
     public function validatePayment(string $valId, Order $order): bool
     {
+        // Demo: gopon kod (HMAC) mile gele-i boidho. Asol gateway-e SSLCommerz-ke jiggesh kora hoy.
+        if (! $this->hasKeys()) {
+            return config('services.sslcommerz.demo') && hash_equals($this->demoValId($order), $valId);
+        }
+
         $response = Http::timeout(20)->get($this->base() . '/validator/api/validationserverAPI.php', [
             'val_id' => $valId,
             'store_id' => config('services.sslcommerz.store_id'),
@@ -73,6 +98,33 @@ class SslCommerzService
             && Str::before((string) ($data['tran_id'] ?? ''), '-') === $order->order_number
             && ($data['currency_type'] ?? 'BDT') === 'BDT'
             && abs((float) ($data['amount'] ?? 0) - (float) $order->total) < 0.01;
+    }
+
+    /** Demo gateway-er signed (noqol kora jay na emon) URL */
+    public function demoUrl(string $route, Order $order, string $tranId): string
+    {
+        return URL::temporarySignedRoute($route, now()->addMinutes(30), [
+            'order' => $order->id,
+            'tran' => $tranId,
+        ]);
+    }
+
+    /** APP_KEY diye banano gopon "payment hoyeche" kod, browser bananor upay nei */
+    public function demoValId(Order $order): string
+    {
+        $signature = hash_hmac(
+            'sha256',
+            $order->order_number . '|' . number_format((float) $order->total, 2, '.', ''),
+            (string) config('app.key'),
+        );
+
+        return 'DEMO' . strtoupper(substr($signature, 0, 24));
+    }
+
+    private function hasKeys(): bool
+    {
+        return filled(config('services.sslcommerz.store_id'))
+            && filled(config('services.sslcommerz.store_password'));
     }
 
     private function base(): string

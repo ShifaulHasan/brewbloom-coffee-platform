@@ -6,7 +6,7 @@
         ['How will I know my order is ready?', 'Your order moves from pending to brewing to ready. You can follow each step on your order page.'],
         ['Can I reserve a table?', 'Yes. Pick a free table, a date and a two hour slot. A table that is already booked for that slot cannot be reserved twice.'],
         ['How does the live table board work?', 'It shows which tables are free at this moment and refreshes every 30 seconds, so you can check before you leave home.'],
-        ['How do I pay online?', 'In this demo, online payment runs through the SSLCommerz sandbox, so no real money moves.'],
+        ['How do I pay online?', 'You can pay online through the SSLCommerz sandbox, or through a built in demo gateway that simulates it. Either way, no real money moves.'],
     ];
 @endphp
 

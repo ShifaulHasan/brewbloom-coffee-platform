@@ -32,6 +32,7 @@ class CheckoutController extends Controller
         return view('checkout.show', [
             'summary' => $summary,
             'onlineEnabled' => $this->ssl->enabled(),
+            'onlineMode' => $this->ssl->mode(),
             'hasSoldOut' => collect($summary['items'])->contains('sold_out', true),
             'expectedPoints' => intdiv((int) $summary['subtotal'], 10),
         ]);

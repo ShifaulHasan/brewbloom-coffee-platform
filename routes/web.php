@@ -15,6 +15,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerReservationController;
+use App\Http\Controllers\DemoGatewayController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderBoardController;
 use App\Http\Controllers\SslCommerzCallbackController;
@@ -75,6 +76,12 @@ Route::prefix('payment/sslcommerz')->name('payment.sslcommerz.')->group(function
     Route::match(['get', 'post'], 'fail', [SslCommerzCallbackController::class, 'fail'])->name('fail');
     Route::match(['get', 'post'], 'cancel', [SslCommerzCallbackController::class, 'cancel'])->name('cancel');
     Route::post('ipn', [SslCommerzCallbackController::class, 'ipn'])->name('ipn');
+});
+
+// Demo payment gateway (signed URL chhara khola jay na)
+Route::middleware('signed')->prefix('payment/demo')->name('payment.demo.')->group(function () {
+    Route::get('{order}', [DemoGatewayController::class, 'show'])->whereNumber('order')->name('show');
+    Route::post('{order}', [DemoGatewayController::class, 'submit'])->whereNumber('order')->name('submit');
 });
 
 // Admin: login + admin role dui-i lagbe
